@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russische Grammatik: Verben mit dem Akkusativ</title>
+    <script src="https://cdn.jsdelivr.net/npm/drag-drop-touch@1.3.1/DragDropTouch.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .intro {
+            background: #eef2f3;
+            padding: 20px;
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 4px;
+            margin-bottom: 40px;
+        }
+
+        .exercise-block {
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+            margin-bottom: 10px;
+        }
+
+        .exercise-title {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .sentence {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 2px solid #ccc;
+            background: white;
+            font-size: 1em;
+            transition: all 0.3s;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Sofortiges Feedback durch Farben */
+        select.correct {
+            border-color: var(--success-color);
+            background-color: #e8f5e9;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        select.incorrect {
+            border-color: var(--error-color);
+            background-color: #ffebee;
+            color: var(--error-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        button {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-solution { background-color: #f39c12; color: white; }
+        button:hover { opacity: 0.8; }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .sentence { font-size: 1.1em; }
+            .controls { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Russische Grammatik</h1>
+    <h2>Grundlagen: Verben mit dem Akkusativ</h2>
+
+    <div class="intro">
+        <h3>Einführung</h3>
+        <p>Der Akkusativ (Винительный падеж) markiert das direkte Objekt. Er antwortet auf die Fragen <strong>кого?</strong> (wen?) und <strong>что?</strong> (was?).</p>
+        <ul>
+            <li><strong>Feminin (-а / -я):</strong> Endet auf <strong>-у / -ю</strong> (z.B. школу, маму).</li>
+            <li><strong>Maskulin belebt:</strong> Endet meist auf <strong>-а / -я</strong> (z.B. друга).</li>
+            <li><strong>Unbelebtes Maskulin & Neutrum:</strong> Bleibt wie im Nominativ (z.B. сок, письмо, университет).</li>
+        </ul>
+    </div>
+
+    <div id="exercise-list">
+        <!-- Aufgaben werden dynamisch generiert -->
+    </div>
+</div>
+
+<script>
+// Die Aufgabenliste basierend auf dem Video-Inhalt
+const exercises = [
+    { id: 1, title: "Schule abschließen", q: "Я окончил ...", opts: ["школу", "школа"], a: "школу" },
+    { id: 2, title: "Wasser trinken", q: "Мы пьём ...", opts: ["воду", "вода"], a: "воду" },
+    { id: 3, title: "Brief schreiben", q: "Он написал ...", opts: ["письмо", "письма"], a: "письмо" },
+    { id: 4, title: "Den Freund verstehen (belebt)", q: "Вы понимаете ...?", opts: ["друга", "друг"], a: "друга" },
+    { id: 5, title: "Weiterlesen (Aspekt beachten)", q: "Они продолжают ...", opts: ["читать", "прочитать"], a: "читать" },
+    { id: 6, title: "Sich fühlen", q: "Я чувствую ... хорошо.", opts: ["себя", "меня"], a: "себя" },
+    { id: 7, title: "Eine Regel lernen", q: "Студент учит ...", opts: ["правило", "правила"], a: "правило" },
+    { id: 8, title: "Musik hören", q: "Я слушаю ...", opts: ["музыку", "музыка"], a: "музыку" },
+    { id: 9, title: "Film ansehen", q: "Мы посмотрели ...", opts: ["фильм", "фильма"], a: "фильм" },
+    { id: 10, title: "Ein Haus bauen", q: "Они построили ...", opts: ["дом", "дома"], a: "дом" },
+    { id: 11, title: "Die Mutter fotografieren", q: "Я фотографирую ...", opts: ["маму", "мама"], a: "маму" },
+    { id: 12, title: "Ein Buch lesen", q: "Она прочитала ...", opts: ["книгу", "книга"], a: "книгу" },
+    { id: 13, title: "Eine Aufgabe lösen", q: "Мы решили ...", opts: ["задачу", "задача"], a: "задачу" },
+    { id: 14, title: "Um einen Stift bitten", q: "Попроси ...", opts: ["ручку", "ручка"], a: "ручку" },
+    { id: 15, title: "Das Wort wiederholen", q: "Повторите ...", opts: ["слово", "слова"], a: "слово" },
+    { id: 16, title: "Ein Geschenk bekommen", q: "Я получил ...", opts: ["подарок", "подарка"], a: "подарок" },
+    { id: 17, title: "Saft trinken", q: "Выпей ...", opts: ["сок", "сока"], a: "сок" },
+    { id: 18, title: "Einen Hund zeichnen", q: "Дети нарисовали ...", opts: ["собаку", "собака"], a: "собаку" },
+    { id: 19, title: "Den Text verstehen", q: "Я понимаю ...", opts: ["текст", "текста"], a: "текст" },
+    { id: 20, title: "Universität abschließen", q: "Она окончила ...", opts: ["университет", "университета"], a: "университет" }
+];
+
+// Funktion zum Mischen eines Arrays (Fisher-Yates Shuffle)
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function createExercises() {
+    const list = document.getElementById('exercise-list');
+    exercises.forEach((ex, index) => {
+        const div = document.createElement('div');
+        div.className = 'exercise-block';
+        
+        // Optionen für dieses spezifische Feld mischen
+        const shuffledOptions = shuffleArray([...ex.opts]);
+
+        const optionsHtml = shuffledOptions
+            .map(o => `<option value="${o}">${o}</option>`)
+            .join('');
+
+        div.innerHTML = `
+            <span class="exercise-title">${index + 1}. ${ex.title}</span>
+            <div class="sentence">
+                ${ex.q.replace('...', `
+                    <select id="sel-${ex.id}" onchange="check(${ex.id})">
+                        <option value="">---</option>
+                        ${optionsHtml}
+                    </select>
+                `)}
+            </div>
+            <div class="controls">
+                <button class="btn-reset" onclick="reset(${ex.id})">Zurücksetzen</button>
+                <button class="btn-solution" onclick="show(${ex.id})">Lösung anzeigen</button>
+            </div>
+        `;
+        list.appendChild(div);
+    });
+}
+
+// Direktes Feedback bei Auswahl
+function check(id) {
+    const sel = document.getElementById(`sel-${id}`);
+    const ex = exercises.find(e => e.id === id);
+    
+    if (sel.value === "") {
+        sel.className = "";
+    } else if (sel.value === ex.a) {
+        sel.className = "correct";
+    } else {
+        sel.className = "incorrect";
+    }
+}
+
+// Zurücksetzen der spezifischen Aufgabe
+function reset(id) {
+    const sel = document.getElementById(`sel-${id}`);
+    sel.value = "";
+    sel.className = "";
+}
+
+// Lösung direkt im Feld anzeigen
+function show(id) {
+    const sel = document.getElementById(`sel-${id}`);
+    const ex = exercises.find(e => e.id === id);
+    sel.value = ex.a;
+    sel.className = "correct";
+}
+
+// Start der Generierung
+window.onload = createExercises;
+</script>
+
+</body>
+</html>
