@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russisch Übung: Aspekt nach "продолжать"</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 { text-align: center; color: var(--primary-color); }
+
+        .intro {
+            background: #eef2f3;
+            padding: 15px;
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .aspect-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .sentence-part {
+            font-size: 1.1em;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .choices {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-choice {
+            padding: 10px 15px;
+            border: 2px solid var(--secondary-color);
+            background: white;
+            color: var(--secondary-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            min-width: 110px;
+            outline: none;
+        }
+
+        .btn-choice:hover:not(.disabled) {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        /* Feedback Styles */
+        .btn-choice.correct {
+            background-color: var(--success-color) !important;
+            border-color: var(--success-color) !important;
+            color: white !important;
+        }
+
+        .btn-choice.incorrect {
+            background-color: var(--error-color) !important;
+            border-color: var(--error-color) !important;
+            color: white !important;
+        }
+
+        .disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .main-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-solution { background-color: #f39c12; color: white; }
+
+        @media (max-width: 600px) {
+            .aspect-card {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .sentence-part { margin-bottom: 5px; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Russische Grammatik: Aspekte</h1>
+    <h2>Aufgabe 7: NSV oder SV?</h2>
+
+    <div class="intro">
+        <p>Wichtig: Nach dem Verb <b>продолжать</b> (fortfahren/weitermachen) verwendet man im Russischen immer den <b>unvollendeten Aspekt (NSV)</b>. Wählen Sie die richtige Form aus.</p>
+    </div>
+
+    <div class="exercise-grid" id="exercise-grid">
+        <!-- Aufgaben werden hier generiert -->
+    </div>
+
+    <div class="controls">
+        <button class="main-btn btn-reset" onclick="resetExercise()">Zurücksetzen</button>
+        <button class="main-btn btn-solution" onclick="showSolutions()">Lösungen anzeigen</button>
+    </div>
+</div>
+
+<script>
+    // Daten: nsv ist immer die richtige Antwort nach 'продолжать'
+    const data = [
+        { id: 1, start: "Он продолжает", nsv: "читать", sv: "прочитать" },
+        { id: 2, start: "Мы продолжаем", nsv: "писать", sv: "написать" },
+        { id: 3, start: "Студент продолжает", nsv: "учить", sv: "выучить" },
+        { id: 4, start: "Она продолжает", nsv: "слушать", sv: "послушать" },
+        { id: 5, start: "Я продолжаю", nsv: "говорить", sv: "сказать" },
+        { id: 6, start: "Мама продолжает", nsv: "готовить", sv: "приготовить" },
+        { id: 7, start: "Друг продолжает", nsv: "думать", sv: "подумать" },
+        { id: 8, start: "Я продолжаю", nsv: "рисовать", sv: "нарисовать" },
+        { id: 9, start: "Мы продолжаем", nsv: "смотреть", sv: "посмотреть" },
+        { id: 10, start: "Ты продолжаешь", nsv: "завтракать", sv: "позавтракать" },
+        { id: 11, start: "Учитель продолжает", nsv: "объяснять", sv: "объяснить" },
+        { id: 12, start: "Группа продолжает", nsv: "работать", sv: "поработать" }
+    ];
+
+    function initExercise() {
+        const grid = document.getElementById('exercise-grid');
+        grid.innerHTML = '';
+
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'aspect-card';
+            card.id = `card-${item.id}`;
+
+            // Zufällige Reihenfolge der Buttons (NSV links oder rechts)
+            const isNsvLeft = Math.random() > 0.5;
+            const btnA = isNsvLeft ? createBtn(item.id, item.nsv, true) : createBtn(item.id, item.sv, false);
+            const btnB = isNsvLeft ? createBtn(item.id, item.sv, false) : createBtn(item.id, item.nsv, true);
+
+            card.innerHTML = `
+                <div class="sentence-part">${item.start} ...</div>
+                <div class="choices" id="choices-${item.id}">
+                    ${btnA}${btnB}
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function createBtn(id, text, isCorrect) {
+        return `<button class="btn-choice" onclick="checkAnswer(${id}, ${isCorrect}, this)">${text}</button>`;
+    }
+
+    function checkAnswer(id, isCorrect, btn) {
+        const card = document.getElementById(`card-${id}`);
+        const buttons = card.querySelectorAll('.btn-choice');
+
+        if (card.classList.contains('solved')) return;
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            card.classList.add('solved');
+            buttons.forEach(b => b.classList.add('disabled'));
+        } else {
+            btn.classList.add('incorrect');
+            setTimeout(() => {
+                btn.classList.remove('incorrect');
+            }, 800);
+        }
+    }
+
+    function resetExercise() {
+        initExercise();
+    }
+
+    function showSolutions() {
+        data.forEach(item => {
+            const card = document.getElementById(`card-${item.id}`);
+            const buttons = card.querySelectorAll('.btn-choice');
+            
+            buttons.forEach(btn => {
+                btn.classList.add('disabled');
+                if (btn.innerText === item.nsv) {
+                    btn.classList.add('correct');
+                } else {
+                    btn.classList.remove('incorrect');
+                }
+            });
+            card.classList.add('solved');
+        });
+    }
+
+    window.onload = initExercise;
+</script>
+
+</body>
+</html>
