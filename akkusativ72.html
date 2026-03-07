@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russisch Übung: Finde den Akkusativ</title>
+    <script src="https://cdn.jsdelivr.net/npm/drag-drop-touch@1.3.1/DragDropTouch.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 { text-align: center; color: var(--primary-color); }
+
+        .intro {
+            background: #eef2f3;
+            padding: 20px;
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .text-area {
+            background: #fff;
+            border: 2px solid #eee;
+            padding: 25px;
+            border-radius: 8px;
+            font-size: 1.3em;
+            line-height: 2;
+            text-align: left;
+            user-select: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .word:hover {
+            background-color: #f0f7fc;
+            border-color: var(--secondary-color);
+        }
+
+        /* Feedback-Klassen */
+        .word.correct {
+            background-color: var(--success-color) !important;
+            color: white !important;
+            border-color: var(--success-color);
+            cursor: default;
+        }
+
+        .word.incorrect {
+            background-color: var(--error-color) !important;
+            color: white !important;
+            border-color: var(--error-color);
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .main-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: opacity 0.2s;
+        }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-solution { background-color: #f39c12; color: white; }
+        button:hover { opacity: 0.9; }
+
+        .score-display {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 600px) {
+            .text-area { font-size: 1.1em; padding: 15px; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Russische Grammatik: Akkusativ</h1>
+    <h2>Aufgabe 8: Akkusativ-Detektiv</h2>
+
+    <div class="intro">
+        <p>Klicken Sie im folgenden Text auf alle Wörter, die im <b>Akkusativ</b> stehen. Finden Sie alle direkten Objekte? (Tipp: Suchen Sie nach den Ergebnissen der Fragen <i>кого?</i> oder <i>что?</i>)</p>
+    </div>
+
+    <div class="text-area" id="text-container">
+        <!-- Wörter werden hier dynamisch eingefügt -->
+    </div>
+
+    <div class="score-display" id="score">
+        Gefunden: 0 / 12
+    </div>
+
+    <div class="controls">
+        <button class="main-btn btn-reset" onclick="resetExercise()">Zurücksetzen</button>
+        <button class="main-btn btn-solution" onclick="showSolution()">Lösungen anzeigen</button>
+    </div>
+</div>
+
+<script>
+    // Textdaten: Jedes Wort ist ein Objekt mit der Info, ob es Akkusativ ist.
+    // Satzzeichen werden separat behandelt, um Wörter klickbar zu machen.
+    const story = [
+        { w: "Привет!", acc: false },
+        { w: "Меня", acc: true }, // Acc von "я"
+        { w: "зовут", acc: false },
+        { w: "Ира.", acc: false },
+        { w: "Я", acc: false },
+        { w: "изучаю", acc: false },
+        { w: "русский", acc: true },
+        { w: "язык.", acc: true },
+        { w: "Сегодня", acc: false },
+        { w: "я", acc: false },
+        { w: "читаю", acc: false },
+        { w: "интересную", acc: true },
+        { w: "книгу.", acc: true },
+        { w: "Потом", acc: false },
+        { w: "я", acc: false },
+        { w: "пью", acc: false },
+        { w: "вкусный", acc: true },
+        { w: "чай.", acc: true },
+        { w: "Вечером", acc: false },
+        { w: "мы", acc: false },
+        { w: "слушаем", acc: false },
+        { w: "классическую", acc: true },
+        { w: "музыку.", acc: true },
+        { w: "Мой", acc: false },
+        { w: "брат", acc: false },
+        { w: "окончил", acc: false },
+        { w: "университет.", acc: true },
+        { w: "Он", acc: false },
+        { w: "понимает", acc: false },
+        { w: "трудный", acc: true },
+        { w: "текст.", acc: true }
+    ];
+
+    let foundCount = 0;
+    const totalAcc = story.filter(item => item.acc).length;
+
+    function initExercise() {
+        const container = document.getElementById('text-container');
+        container.innerHTML = '';
+        foundCount = 0;
+        updateScore();
+
+        story.forEach((item, index) => {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.innerText = item.w;
+            span.id = `word-${index}`;
+            span.onclick = () => handleWordClick(index, span);
+            container.appendChild(span);
+        });
+    }
+
+    function handleWordClick(index, element) {
+        if (element.classList.contains('correct')) return;
+
+        if (story[index].acc) {
+            element.classList.add('correct');
+            element.classList.remove('incorrect');
+            foundCount++;
+            updateScore();
+        } else {
+            element.classList.add('incorrect');
+            setTimeout(() => {
+                element.classList.remove('incorrect');
+            }, 500);
+        }
+    }
+
+    function updateScore() {
+        document.getElementById('score').innerText = `Gefunden: ${foundCount} / ${totalAcc}`;
+    }
+
+    function resetExercise() {
+        initExercise();
+    }
+
+    function showSolution() {
+        story.forEach((item, index) => {
+            const element = document.getElementById(`word-${index}`);
+            if (item.acc) {
+                element.classList.add('correct');
+            }
+        });
+        foundCount = totalAcc;
+        updateScore();
+    }
+
+    window.onload = initExercise;
+</script>
+
+</body>
+</html>
