@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russisch Übung: Logik-Matrix</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --border-color: #dee2e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 { text-align: center; color: var(--primary-color); }
+
+        .intro {
+            background: #eef2f3;
+            padding: 15px;
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        /* Responsive Tabellen-Container */
+        .matrix-wrapper {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 600px; /* Verhindert zu starkes Quetschen */
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        .row-label {
+            text-align: left;
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: var(--primary-color);
+            width: 120px;
+        }
+
+        /* Klickbare Zellen */
+        .cell {
+            cursor: pointer;
+            font-size: 1.5em;
+            user-select: none;
+            color: #ccc;
+        }
+
+        .cell:hover {
+            background-color: #f1f7fd;
+        }
+
+        /* Feedback-Farben */
+        .cell.correct {
+            background-color: var(--success-color) !important;
+            color: white !important;
+        }
+
+        .cell.incorrect {
+            background-color: var(--error-color) !important;
+            color: white !important;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .main-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-solution { background-color: #f39c12; color: white; }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            th, td { padding: 10px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Russische Grammatik: Semantik</h1>
+    <h2>Aufgabe 9: Logik-Matrix</h2>
+
+    <div class="intro">
+        <p>„Klicken Sie auf die Felder, in denen das Verb und das Objekt logisch zusammenpassen.“ Ein grünes Feld bedeutet: Diese Kombination ergibt Sinn. Ein rotes Feld bedeutet: Das ist unlogisch.</p>
+    </div>
+
+    <div class="matrix-wrapper">
+        <table id="logic-matrix">
+            <thead>
+                <tr>
+                    <th>Verb \ Objekt</th>
+                    <th>сок</th>
+                    <th>книгу</th>
+                    <th>музыку</th>
+                    <th>дом</th>
+                    <th>собаку</th>
+                    <th>правило</th>
+                </tr>
+            </thead>
+            <tbody id="matrix-body">
+                <!-- Zeilen werden per JS generiert -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="controls">
+        <button class="main-btn btn-reset" onclick="resetMatrix()">Zurücksetzen</button>
+        <button class="main-btn btn-solution" onclick="showSolutions()">Lösungen anzeigen</button>
+    </div>
+</div>
+
+<script>
+    const verbs = ["пить", "читать", "слушать", "рисовать", "строить", "понимать"];
+    const objects = ["сок", "книгу", "музыку", "дом", "собаку", "правило"];
+
+    // Definition der logischen Paare (1 = passt, 0 = passt nicht)
+    const logicKey = {
+        "пить":       [1, 0, 0, 0, 0, 0],
+        "читать":     [0, 1, 0, 0, 0, 1],
+        "слушать":    [0, 0, 1, 0, 1, 0], // Hund hören ist möglich
+        "рисовать":   [0, 1, 0, 1, 1, 0], // Buch/Haus/Hund zeichnen
+        "строить":    [0, 0, 0, 1, 0, 0],
+        "понимать":   [0, 1, 1, 0, 1, 1]  // Buch/Musik/Freund/Regel verstehen
+    };
+
+    function initMatrix() {
+        const body = document.getElementById('matrix-body');
+        body.innerHTML = '';
+
+        verbs.forEach((verb) => {
+            const tr = document.createElement('tr');
+            
+            // Zeilenbeschriftung (Verb)
+            const thLabel = document.createElement('td');
+            thLabel.className = 'row-label';
+            thLabel.innerText = verb;
+            tr.appendChild(thLabel);
+
+            // Zellen für jedes Objekt
+            objects.forEach((obj, objIdx) => {
+                const td = document.createElement('td');
+                td.className = 'cell';
+                td.innerText = "●"; // Platzhalter-Symbol
+                td.dataset.verb = verb;
+                td.dataset.objIdx = objIdx;
+                td.onclick = () => checkCell(td);
+                tr.appendChild(td);
+            });
+
+            body.appendChild(tr);
+        });
+    }
+
+    function checkCell(cell) {
+        const verb = cell.dataset.verb;
+        const objIdx = parseInt(cell.dataset.objIdx);
+        
+        if (logicKey[verb][objIdx] === 1) {
+            cell.classList.add('correct');
+            cell.classList.remove('incorrect');
+        } else {
+            cell.classList.add('incorrect');
+            cell.classList.remove('correct');
+            // Kurzes visuelles Feedback für Fehler, falls gewünscht:
+            setTimeout(() => {
+                if (!cell.classList.contains('correct')) {
+                    cell.classList.remove('incorrect');
+                }
+            }, 800);
+        }
+    }
+
+    function resetMatrix() {
+        initMatrix();
+    }
+
+    function showSolutions() {
+        const cells = document.querySelectorAll('.cell');
+        cells.forEach(cell => {
+            const verb = cell.dataset.verb;
+            const objIdx = parseInt(cell.dataset.objIdx);
+            
+            if (logicKey[verb][objIdx] === 1) {
+                cell.classList.add('correct');
+                cell.classList.remove('incorrect');
+            } else {
+                cell.classList.remove('correct');
+                cell.classList.remove('incorrect');
+            }
+        });
+    }
+
+    window.onload = initMatrix;
+</script>
+
+</body>
+</html>
