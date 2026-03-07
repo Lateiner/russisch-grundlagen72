@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vokabel-Lernkartei: Verben mit Akkusativ</title>
+    <style>
+        :root {
+            --primary-green: #27ae60;
+            --light-green: #2ecc71;
+            --bg-color: #e8f5e9;
+            --card-white: #ffffff;
+            --text-dark: #2c3e50;
+            --shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-green);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .progress {
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--primary-green);
+            font-size: 1.1rem;
+        }
+
+        /* 3D Card Flip CSS */
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 350px;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: var(--shadow);
+            border-radius: 15px;
+        }
+
+        .card-container.is-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-radius: 15px;
+            background-color: var(--card-white);
+            border: 2px solid var(--primary-green);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #f9fdf9;
+        }
+
+        .content-text {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .russian {
+            font-weight: bold;
+            color: var(--primary-green);
+        }
+
+        .german {
+            color: var(--text-dark);
+        }
+
+        /* Buttons */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: var(--light-green);
+        }
+
+        button:active {
+            transform: translateY(2px);
+        }
+
+        .btn-secondary {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #95a5a6;
+        }
+
+        .hint {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 480px) {
+            .card-container {
+                height: 300px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Lernkartei: Russisch</h1>
+        <div class="progress" id="progress">1 / 52</div>
+
+        <div class="card-container" id="cardContainer" tabindex="0">
+            <div class="card-inner" id="cardInner">
+                <div class="card-face card-front">
+                    <div class="content-text russian" id="frontText">Lädt...</div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="content-text german" id="backText">Lädt...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="prevBtn">← Vorherige</button>
+            <button id="nextBtn">Nächste →</button>
+        </div>
+
+        <div class="actions">
+            <button id="shuffleBtn" class="btn-secondary">Mischen</button>
+            <button id="startBtn" class="btn-secondary">An den Anfang</button>
+        </div>
+
+        <div class="hint">
+            Tipp: Leertaste/Enter zum Umdrehen | Pfeiltasten zum Navigieren
+        </div>
+    </div>
+
+    <script>
+        // Die Vokabeldaten
+        const vocabularyData = [
+            ["ока́нчивать / око́нчить", "abschließen, absolvieren"],
+            ["писа́ть / написа́ть", "schreiben"],
+            ["пить / вы́пить", "trinken"],
+            ["повторя́ть / повтори́ть", "wiederholen"],
+            ["получа́ть / получи́ть", "erhalten, bekommen"],
+            ["понима́ть / поня́ть", "verstehen"],
+            ["продолжа́ть / продо́лжить", "fortfahren, weitermachen"],
+            ["проси́ть / попроси́ть", "bitten"],
+            ["реша́ть / реши́ть", "lösen, entscheiden"],
+            ["рисова́ть / нарисова́ть", "zeichnen, malen"],
+            ["слу́шать / послу́шать", "hören, zuhören"],
+            ["смотре́ть / посмотре́ть", "schauen, ansehen"],
+            ["стро́ить / постро́ить", "bauen"],
+            ["учи́ть / вы́учить", "lernen, auswendig lernen"],
+            ["фотографи́ровать / сфотографи́ровать", "fotografieren"],
+            ["чита́ть / прочита́ть", "lesen"],
+            ["чу́вствовать / почу́вствовать", "fühlen"],
+            ["шко́ла", "Schule"],
+            ["университе́т", "Universität"],
+            ["письмо́", "Brief"],
+            ["сообще́ние", "Nachricht"],
+            ["чай", "Tee"],
+            ["сок", "Saft"],
+            ["сло́во", "Wort"],
+            ["текст", "Text"],
+            ["пода́рок", "Geschenk"],
+            ["оце́нка", "Note"],
+            ["друг", "Freund"],
+            ["иностра́нец", "Ausländer"],
+            ["рабо́та", "Arbeit"],
+            ["уро́к", "Unterrichtsstunde"],
+            ["ма́ма", "Mutter"],
+            ["торт", "Torte"],
+            ["кни́га", "Buch"],
+            ["ру́чка", "Kugelschreiber, Stift"],
+            ["зада́ча", "Aufgabe"],
+            ["пробле́ма", "Problem"],
+            ["де́вушка", "junge Frau, Mädchen"],
+            ["соба́ка", "Hund"],
+            ["не́бо", "Himmel"],
+            ["де́рево", "Baum"],
+            ["преподава́тель", "Lehrer"],
+            ["подру́га", "Freundin"],
+            ["му́зыка", "Musik"],
+            ["фильм", "Film"],
+            ["бале́т", "Ballett"],
+            ["дом", "Haus"],
+            ["пра́вило", "Regel"],
+            ["мо́ре", "Meer"],
+            ["парк", "Park"],
+            ["боль", "Schmerz"],
+            ["себя́", "sich"]
+        ];
+
+        let cards = [...vocabularyData];
+        let currentIndex = 0;
+
+        const cardContainer = document.getElementById('cardContainer');
+        const frontText = document.getElementById('frontText');
+        const backText = document.getElementById('backText');
+        const progress = document.getElementById('progress');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const startBtn = document.getElementById('startBtn');
+
+        // Funktion zum Aktualisieren der Karte
+        function updateCard() {
+            const currentCard = cards[currentIndex];
+            
+            // Text setzen
+            frontText.innerText = currentCard[0];
+            backText.innerText = currentCard[1];
+
+            // Fortschritt setzen
+            progress.innerText = `${currentIndex + 1} / ${cards.length}`;
+
+            // Karte zurückdrehen falls umgedreht
+            cardContainer.classList.remove('is-flipped');
+
+            // Schriftgröße anpassen
+            adjustFontSize(frontText);
+            adjustFontSize(backText);
+        }
+
+        // Schriftgröße dynamisch anpassen
+        function adjustFontSize(element) {
+            const length = element.innerText.length;
+            if (length > 40) {
+                element.style.fontSize = "1.2rem";
+            } else if (length > 20) {
+                element.style.fontSize = "1.5rem";
+            } else {
+                element.style.fontSize = "2rem";
+            }
+        }
+
+        // Karte umdrehen
+        function flipCard() {
+            cardContainer.classList.toggle('is-flipped');
+        }
+
+        // Navigation
+        function nextCard() {
+            if (currentIndex < cards.length - 1) {
+                currentIndex++;
+                updateCard();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        }
+
+        // Mischen (Fisher-Yates)
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        // An den Anfang
+        function goToStart() {
+            currentIndex = 0;
+            updateCard();
+        }
+
+        // Event Listener Buttons
+        cardContainer.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); nextCard(); });
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prevCard(); });
+        shuffleBtn.addEventListener('click', shuffleCards);
+        startBtn.addEventListener('click', goToStart);
+
+        // Event Listener Tastatur
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.key === 'ArrowRight') {
+                nextCard();
+            } else if (e.key === 'ArrowLeft') {
+                prevCard();
+            } else if (e.key === 'Home') {
+                goToStart();
+            }
+        });
+
+        // Initialisierung
+        updateCard();
+
+    </script>
+</body>
+</html>
