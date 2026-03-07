@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Russisch Übung: Akkusativ-Endungen kategorisieren</title>
+    <!-- Polyfill für Touch-Geräte -->
+    <script src="https://cdn.jsdelivr.net/npm/drag-drop-touch@1.3.1/DragDropTouch.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --drag-bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .intro {
+            background: #eef2f3;
+            padding: 20px;
+            border-left: 5px solid var(--secondary-color);
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        /* Drag-Bereich */
+        .source-container {
+            background: var(--drag-bg);
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 100px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        .draggable {
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: grab;
+            user-select: none;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s, background-color 0.3s;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        .draggable.correct {
+            background-color: var(--success-color) !important;
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .draggable.incorrect {
+            background-color: var(--error-color) !important;
+            color: white;
+            border-color: var(--error-color);
+        }
+
+        /* Drop-Bereich (Buckets) */
+        .buckets-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .bucket {
+            background: #fff;
+            border: 2px solid var(--secondary-color);
+            border-radius: 10px;
+            min-height: 200px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .bucket.drag-over {
+            background-color: #ebf5fb;
+        }
+
+        .bucket h3 {
+            margin-top: 0;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            width: 100%;
+            text-align: center;
+            padding-bottom: 10px;
+        }
+
+        .bucket-items {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-content: flex-start;
+            padding-top: 10px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: opacity 0.2s;
+        }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-solution { background-color: #f39c12; color: white; }
+        button:hover { opacity: 0.9; }
+
+        @media (max-width: 600px) {
+            .buckets-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Russische Grammatik: Akkusativ</h1>
+    <h2>Aufgabe: Kategorisierung nach Endungen</h2>
+
+    <div class="intro">
+        <p>Ziehen Sie die Substantive (im Nominativ) in den richtigen „Eimer“, je nachdem, welche Endung sie im Akkusativ nach einem Verb erhalten würden. Achten Sie auf das Geschlecht und darauf, ob es sich um ein belebtes oder unbelebtes Wort handelt.</p>
+    </div>
+
+    <!-- Wörter zum Ziehen -->
+    <div class="source-container" id="source-container">
+        <!-- Wörter werden per JS eingefügt -->
+    </div>
+
+    <!-- Ziel-Eimer -->
+    <div class="buckets-container">
+        <div class="bucket" data-ending="у" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
+            <h3>Endung: -у / -ю</h3>
+            <div class="bucket-items"></div>
+        </div>
+        <div class="bucket" data-ending="а" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
+            <h3>Endung: -а / -я</h3>
+            <div class="bucket-items"></div>
+        </div>
+        <div class="bucket" data-ending="none" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="drop(event)">
+            <h3>Keine Änderung</h3>
+            <div class="bucket-items"></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-reset" onclick="resetExercise()">Zurücksetzen</button>
+        <button class="btn-solution" onclick="showSolution()">Lösungen anzeigen</button>
+    </div>
+</div>
+
+<script>
+    const words = [
+        { text: "мама", ending: "у" },
+        { text: "книга", ending: "у" },
+        { text: "школа", ending: "у" },
+        { text: "папа", ending: "у" }, // Maskulin auf -а folgt femininer Deklination
+        { text: "музыка", ending: "у" },
+        { text: "подруга", ending: "у" },
+        { text: "друг", ending: "а" }, // Maskulin belebt
+        { text: "брат", ending: "а" }, // Maskulin belebt
+        { text: "студент", ending: "а" }, // Maskulin belebt
+        { text: "сок", ending: "none" }, // Maskulin unbelebt
+        { text: "университет", ending: "none" }, // Maskulin unbelebt
+        { text: "фильм", ending: "none" }, // Maskulin unbelebt
+        { text: "текст", ending: "none" }, // Maskulin unbelebt
+        { text: "письмо", ending: "none" }, // Neutrum
+        { text: "правило", ending: "none" }, // Neutrum
+        { text: "море", ending: "none" } // Neutrum
+    ];
+
+    const sourceContainer = document.getElementById('source-container');
+
+    function initExercise() {
+        sourceContainer.innerHTML = '';
+        document.querySelectorAll('.bucket-items').forEach(b => b.innerHTML = '');
+        
+        // Wörter mischen
+        const shuffledWords = [...words].sort(() => Math.random() - 0.5);
+
+        shuffledWords.forEach((word, index) => {
+            const div = document.createElement('div');
+            div.className = 'draggable';
+            div.draggable = true;
+            div.id = 'word-' + index;
+            div.innerText = word.text;
+            div.dataset.ending = word.ending;
+            div.addEventListener('dragstart', dragStart);
+            sourceContainer.appendChild(div);
+        });
+    }
+
+    function dragStart(event) {
+        event.dataTransfer.setData('text/plain', event.target.id);
+    }
+
+    function allowDrop(event) {
+        event.preventDefault();
+        event.currentTarget.classList.add('drag-over');
+    }
+
+    function dragLeave(event) {
+        event.currentTarget.classList.remove('drag-over');
+    }
+
+    function drop(event) {
+        event.preventDefault();
+        const bucket = event.currentTarget;
+        bucket.classList.remove('drag-over');
+        
+        const wordId = event.dataTransfer.getData('text/plain');
+        const wordElement = document.getElementById(wordId);
+        const correctEnding = wordElement.dataset.ending;
+        const bucketEnding = bucket.dataset.ending;
+
+        const bucketItems = bucket.querySelector('.bucket-items');
+        bucketItems.appendChild(wordElement);
+
+        // Direktes Feedback
+        if (correctEnding === bucketEnding) {
+            wordElement.classList.add('correct');
+            wordElement.classList.remove('incorrect');
+        } else {
+            wordElement.classList.add('incorrect');
+            wordElement.classList.remove('correct');
+        }
+    }
+
+    function resetExercise() {
+        initExercise();
+    }
+
+    function showSolution() {
+        const allWords = document.querySelectorAll('.draggable');
+        const buckets = document.querySelectorAll('.bucket');
+
+        allWords.forEach(word => {
+            const correctEnding = word.dataset.ending;
+            const targetBucket = Array.from(buckets).find(b => b.dataset.ending === correctEnding);
+            const targetArea = targetBucket.querySelector('.bucket-items');
+            
+            targetArea.appendChild(word);
+            word.classList.add('correct');
+            word.classList.remove('incorrect');
+        });
+    }
+
+    window.onload = initExercise;
+</script>
+
+</body>
+</html>
